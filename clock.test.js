@@ -42,7 +42,7 @@ test('bad input cannot trigger charge, failed attempt stays latched',async()=>{
   assert.equal(n,1);
 });
 test('DST gap, fold, unknown time, deduplication, UTF8 and calendar escaping',()=>{
-  const e={...event,title:'譚ｱ莠ｬ'.repeat(45)+'\r\nBEGIN:VALARM,;test'};
+  const e={...event,title:'東京'.repeat(45)+'\r\nBEGIN:VALARM,;test'};
   const a=agenda({data:{asOf,events:[e,e,{...event,date:'2026-03-08',time:'02:30'},{...event,date:'2026-11-01',time:'01:30'},{...event,time:null}]}},input);
   assert.equal(a.entries.length,1);assert.equal(a.review.length,3);
   assert(!a.calendar.includes('\nBEGIN:VALARM'));
@@ -62,4 +62,11 @@ test('simultaneous releases share a staffed window, later gap flagged',async()=>
   assert.equal(windows[0].simultaneous,true);
   assert.equal(windows[1].coverage,'UNSTAFFED');
   assert.equal(shiftTool(load).needsApproval,true);
+});
+
+test('invalid second desk cannot start a purchase for the first',async()=>{
+  let calls=0;
+  const load=async()=>{calls++;return {brief,transaction:'offline'}};
+  await assert.rejects(coverage(load,[input,{...input,zone:'Mars/Olympus'}]),/IANA/);
+  assert.equal(calls,0);
 });
